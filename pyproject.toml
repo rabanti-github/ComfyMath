@@ -1,7 +1,7 @@
 [project]
 name = "comfymath-ng"
-version = "0.1.6"
-description = "A maintained fork of ComfyMath, provides Math Nodes for ComfyUI. Boolean Logic, Integer Arithmetic and Randomization, Floating Point Arithmetic and Functions, Vec2, Vec3, and Vec4 Arithmetic and Functions"
+version = "0.1.7"
+description = "A maintained fork of ComfyMath, provides Math Nodes for ComfyUI. Boolean Logic, Integer and Floating Point Arithmetic and Randomization, Floating Point Functions, Vec2, Vec3, and Vec4 Arithmetic and Functions"
 authors = [
     {name = "Evan Spearman", email = "evan@spearman.mb.ca"},
     {name = "Raphael Stoeckli"},

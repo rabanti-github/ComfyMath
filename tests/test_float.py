@@ -1,13 +1,31 @@
 import unittest, math
 
 from src.comfymath.float import (
+    FLOAT_MAX,
+    FLOAT_MIN,
     FloatBinaryCondition,
     FloatBinaryOperation,
     FloatBinaryOperationConditional,
     FloatUnaryCondition,
     FloatUnaryOperation,
     FloatUnaryOperationConditional,
+    RandomFloat,
 )
+
+
+def _random_float_result(output: dict[str, object]) -> float:
+    result = output["result"]
+    assert isinstance(result, tuple)
+    value = result[0]
+    assert isinstance(value, float)
+    return value
+
+
+def _assert_random_float_output(
+    test_case: unittest.TestCase, output: dict[str, object], expected: float
+) -> None:
+    test_case.assertEqual(_random_float_result(output), expected)
+    test_case.assertEqual(output["ui"], {"value": [expected]})
 
 # Float Unary Operation Tests
 class FloatUnaryOperationTest(unittest.TestCase):
@@ -283,6 +301,134 @@ class FloatBinaryConditionTest(unittest.TestCase):
             with self.subTest(operator=operator, givenA=givenA, givenB=givenB, expected=expected,):
                 result = operation.op(operator, givenA, givenB)
                 self.assertEqual(result, (expected,))
+
+
+class RandomFloatTest(unittest.TestCase):
+    def test_input_types_default_to_full_randomization(self) -> None:
+        required = RandomFloat.INPUT_TYPES()["required"]
+
+        self.assertEqual(
+            required["random_range"][0],
+            ["Full", "Integer part only", "Decimals only"],
+        )
+        self.assertEqual(required["random_range"][1], {"default": "Full"})
+
+    def test_full_randomization_respects_constraints(self) -> None:
+        cases = [
+            ("Full range", 0.0, 0.0, FLOAT_MIN, FLOAT_MAX),
+            ("1 to max Float", 0.0, 0.0, 1.0, FLOAT_MAX),
+            ("0 to max Float", 0.0, 0.0, 0.0, FLOAT_MAX),
+            ("Min float to -1", 0.0, 0.0, FLOAT_MIN, -1.0),
+            ("Min float to 0", 0.0, 0.0, FLOAT_MIN, 0.0),
+            ("Custom min/max", -3.5, 4.25, -3.5, 4.25),
+            ("Custom min/max", 4.25, -3.5, -3.5, 4.25),
+        ]
+
+        for constraint, custom_min, custom_max, minimum, maximum in cases:
+            operation = RandomFloat()
+            with self.subTest(constraint=constraint):
+                for _ in range(100):
+                    output = operation.op(
+                        0.0,
+                        constraint,
+                        custom_min,
+                        custom_max,
+                        "Full",
+                        "Randomize",
+                    )
+                    value = _random_float_result(output)
+                    self.assertTrue(math.isfinite(value))
+                    self.assertGreaterEqual(value, minimum)
+                    self.assertLessEqual(value, maximum)
+                    self.assertEqual(output["ui"], {"value": [value]})
+
+    def test_integer_part_only_keeps_decimals(self) -> None:
+        operation = RandomFloat()
+
+        for _ in range(100):
+            value = _random_float_result(
+                operation.op(
+                    12.375,
+                    "Custom min/max",
+                    -20.5,
+                    20.5,
+                    "Integer part only",
+                    "Randomize",
+                )
+            )
+            self.assertGreaterEqual(value, -20.5)
+            self.assertLessEqual(value, 20.5)
+            self.assertAlmostEqual(abs(value) - math.trunc(abs(value)), 0.375)
+
+    def test_decimals_only_keeps_integer_part(self) -> None:
+        for initial_value in (12.375, -12.375):
+            operation = RandomFloat()
+            with self.subTest(initial_value=initial_value):
+                for _ in range(100):
+                    value = _random_float_result(
+                        operation.op(
+                            initial_value,
+                            "Custom min/max",
+                            -20.0,
+                            20.0,
+                            "Decimals only",
+                            "Randomize",
+                        )
+                    )
+                    self.assertEqual(math.trunc(value), math.trunc(initial_value))
+
+    def test_fixed_returns_provided_value(self) -> None:
+        operation = RandomFloat()
+
+        _assert_random_float_output(
+            self,
+            operation.op(42.25, "Full range", -1.0, 1.0, "Full", "Fixed"),
+            42.25,
+        )
+        _assert_random_float_output(
+            self,
+            operation.op(-12.5, "Full range", -1.0, 1.0, "Full", "Fixed"),
+            -12.5,
+        )
+
+    def test_increment_and_decrement_use_state_and_clamp(self) -> None:
+        increment = RandomFloat()
+        _assert_random_float_output(
+            self,
+            increment.op(1.25, "Custom min/max", -2.0, 3.0, "Full", "Increment"),
+            2.25,
+        )
+        _assert_random_float_output(
+            self,
+            increment.op(1.25, "Custom min/max", -2.0, 3.0, "Full", "Increment"),
+            3.0,
+        )
+
+        decrement = RandomFloat()
+        _assert_random_float_output(
+            self,
+            decrement.op(-1.25, "Custom min/max", -3.0, 2.0, "Full", "Decrement"),
+            -2.25,
+        )
+        _assert_random_float_output(
+            self,
+            decrement.op(-1.25, "Custom min/max", -3.0, 2.0, "Full", "Decrement"),
+            -3.0,
+        )
+
+    def test_is_changed_matches_control_mode(self) -> None:
+        self.assertFalse(
+            RandomFloat.IS_CHANGED(
+                0.0, "Full range", -1.0, 1.0, "Full", "Fixed"
+            )
+        )
+
+        for control in ("Increment", "Decrement", "Randomize"):
+            with self.subTest(control=control):
+                result = RandomFloat.IS_CHANGED(
+                    0.0, "Full range", -1.0, 1.0, "Full", control
+                )
+                self.assertNotEqual(result, result)
 
 
 # Unary Float Tests (Conditional Operation)

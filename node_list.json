@@ -26,6 +26,7 @@
   "CM_FloatUnaryCondition": "Tests one float for zero, sign, finiteness, infinity, NaN, or parity conditions.",
   "CM_FloatBinaryOperation": "Applies a binary float operation such as arithmetic, power, logarithm, atan2, maximum, or minimum.",
   "CM_FloatBinaryCondition": "Compares two floats with equality or ordering conditions.",
+  "CM_FloatRandomNumber": "Returns a fixed, incremented, decremented, or randomized float with selectable constraints and full, integer-part-only, or decimals-only randomization.",
   "CM_FloatUnaryOperationConditional": "Conditionally applies a unary float operation, otherwise returning the input or a fallback value.",
   "CM_FloatBinaryOperationConditional": "Conditionally applies a binary float operation, otherwise returning one input or a fallback value.",
   "CM_NumberUnaryOperation": "Applies a float-style unary operation to a generic number.",

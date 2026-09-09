@@ -1,5 +1,15 @@
 # Change Log
 
+## v 0.1.7
+
+Date: 2026-09-04
+
+- Added `RandomFloat` with the same fixed, stepped, constrained, and custom-limit behavior as `RandomInt`.
+- Added full-value, integer-part-only, and decimals-only float randomization modes.
+- Added a frontend update hook so `RandomFloat` writes generated values back to its visible value field.
+
+---
+
 ## v 0.1.6
 
 Date: 2026-08-09

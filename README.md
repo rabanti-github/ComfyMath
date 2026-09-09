@@ -4,7 +4,7 @@ ComfyMath-NG provides math and utility nodes for [ComfyUI](https://github.com/co
 
 It is a maintained fork of the original ComfyMath project and preserves the existing node identifiers for compatibility with existing workflows.
 
-The package currently registers **64 custom nodes** under the `math/...` categories. Most operation nodes expose an op dropdown, allowing a single node to perform several related operations.
+The package currently registers **65 custom nodes** under the `math/...` categories. Most operation nodes expose an op dropdown, allowing a single node to perform several related operations.
 
 > [!IMPORTANT]
 > ComfyMath-NG is intended as a replacement for the original ComfyMath installation.
@@ -17,7 +17,7 @@ Provides nodes for:
 
 * Boolean logic
 * Integer, float, and generic number arithmetic
-* Integer randomization with range constraints
+* Integer and float randomization with range constraints
 * Numeric comparisons and conditions
 * Conditional value selection and conditional arithmetic fallbacks
 * Vec2, Vec3, and Vec4 arithmetic, scalar operations, and vector checks
@@ -122,8 +122,11 @@ Restart ComfyUI after installation. Nodes are displayed without the internal `CM
 | `FloatUnaryCondition` | Tests one float value. Conditions include zero/non-zero, sign, finite/infinite, NaN, even, and odd. | `op`, `a: FLOAT` | `BOOLEAN` |
 | `FloatBinaryOperation` | Applies a binary float operation. Operations: `Add`, `Sub`, `Mul`, `Div`, `Mod`, `Pow`, `FloorDiv`, `Max`, `Min`, `Log`, `Atan2`. | `op`, `a: FLOAT`, `b: FLOAT` | `FLOAT` |
 | `FloatBinaryCondition` | Compares two float values. Conditions: `Eq`, `Neq`, `Gt`, `Gte`, `Lt`, `Lte`. | `op`, `a: FLOAT`, `b: FLOAT` | `BOOLEAN` |
+| `RandomFloat` | Returns a fixed, incremented, decremented, or randomized float within a selected range constraint. | `value: FLOAT`, `constraint`, `min: FLOAT`, `max: FLOAT`, `random_range`, `control_after_generation` | `FLOAT` |
 | `FloatUnaryOperationConditional` | Applies a unary float operation only when `condition` is true; otherwise returns `a` or `fallback_value`. | `condition: BOOLEAN`, `fallback_mode`, `fallback_value: FLOAT`, `op`, `a: FLOAT` | `FLOAT` |
 | `FloatBinaryOperationConditional` | Applies a binary float operation only when `condition` is true; otherwise returns `a`, `b`, or `fallback_value`. | `condition: BOOLEAN`, `fallback_mode`, `fallback_value: FLOAT`, `op`, `a: FLOAT`, `b: FLOAT` | `FLOAT` |
+
+`RandomFloat` follows the same fixed, increment, decrement, randomize, constraint, custom-limit, and visible-widget update behavior as `RandomInt`, using finite double-precision float limits. The `random_range` dropdown defaults to `Full`, which randomizes the complete value. `Integer part only` retains the current decimal digits while randomizing the signed integer part, and `Decimals only` retains the integer part while randomizing the fractional value. All three modes respect the selected constraint; if preserving one part is impossible within the constraint, the current value is clamped to the constraint.
 
 #### Float Operators
 
